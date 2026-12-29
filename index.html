@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -219,8 +218,7 @@ footer {
     <button class="active" data-grade="중1">🧪 중1</button>
     <button data-grade="중2">🪐 중2</button>
     <button data-grade="중3">⭐ 중3</button>
-    <button data-grade="통합과학">🔬 통합과학</button>
-    <button data-grade="과학+">📚 과학+</button>
+    <button data-grade="공통">📚 공통</button>
   </nav>
 
   <p class="guide">✨ 탐험할 학년을 선택하고, 단원을 눌러 실험실에 입장하세요! ✨</p>
@@ -255,14 +253,11 @@ const curriculum = {
     ["Ⅳ. 자극과 반응","🧠",["감각 기관","신경계"]],
     ["Ⅴ. 생식과 유전","🧬",["세포 분열","유전"]]
   ],
-  "통합과학": [
-    ["Ⅰ. 과학의 기초","🔬",["기본량과 측정","과학 탐구"]],
-    ["Ⅱ. 물질과 규칙성","⚛️",["원소와 주기율","화학 결합"]],
-    ["Ⅲ. 시스템과 상호작용","🌍",["지구 시스템","생명 시스템"]],
-    ["Ⅳ. 변화와 다양성","🦋",["화학 변화","생물 다양성"]]
-  ],
-  "과학+": [
-    ["Ⅰ. 재미있는 과학 실험","🧪",["실험실 1","실험실 2"]],
+  "공통": [
+    ["Ⅰ. 재미있는 과학 실험","🧪",[
+      { name: "강건너기 게임", url: "com/riv_cross.html" },
+      "실험실 2"
+    ]],
     ["Ⅱ. 과학 탐구 프로젝트","💡",["탐구 활동","창의 융합"]],
     ["Ⅲ. 과학 퀴즈","🎯",["도전 퀴즈","실력 확인"]]
   ]
@@ -276,7 +271,7 @@ function showGrade(grade) {
   const area = document.getElementById("units");
   area.innerHTML = "";
 
-  curriculum[grade].forEach((unit, index) => {
+  curriculum[grade].forEach((unit) => {
     const card = document.createElement("article");
     card.className = "unit";
 
@@ -290,15 +285,22 @@ function showGrade(grade) {
     const lessons = document.createElement("div");
     lessons.className = "lessons";
 
-    unit[2].forEach((lesson, lessonIndex) => {
+    unit[2].forEach((lesson) => {
       const link = document.createElement("a");
       link.className = "lesson";
-      link.href = "#";
-      link.innerHTML = `${lesson} <span>실험실 입장 →</span>`;
-      link.addEventListener("click", event => {
-        event.preventDefault();
-        alert("아직 실험 사이트가 연결되지 않았어요! 다음 단계에서 연결해 볼게요.");
-      });
+
+      if (typeof lesson === "object" && lesson.url) {
+        link.href = lesson.url;
+        link.innerHTML = `${lesson.name} <span>게임 입장 →</span>`;
+      } else {
+        link.href = "#";
+        link.innerHTML = `${lesson} <span>실험실 입장 →</span>`;
+        link.addEventListener("click", event => {
+          event.preventDefault();
+          alert("아직 실험 사이트가 연결되지 않았어요! 다음 단계에서 연결해 볼게요.");
+        });
+      }
+
       lessons.appendChild(link);
     });
 
