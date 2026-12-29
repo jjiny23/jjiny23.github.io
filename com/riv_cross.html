@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>강 건너기 - 동물의 숲 에디션</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Jua & Gowun Dodum -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+    
+    <style>
+        /* 동물의 숲 테마 커스텀 스타일 */
+        :root {
+            --ac-bg: #DCEEE5;
+            --ac-card: #FFFCF2;
+            --ac-dark: #153B3E;
+            --ac-yellow: #F7C948;
+            --ac-yellow-hover: #E5B530;
+            --ac-red: #D95338;
+            --ac-green: #68B07D;
+            --ac-water: #69C1D1;
+            --ac-sand: #F3E5B6;
+        }
+
+        body {
+            font-family: 'Gowun Dodum', sans-serif;
+            background-color: var(--ac-bg);
+            background-image: radial-gradient(#C3E2D2 2px, transparent 2px);
+            background-size: 28px 28px;
+            color: var(--ac-dark);
+            overflow-x: hidden;
+        }
+
+        .font-jua {
+            font-family: 'Jua', sans-serif;
+        }
+
+        /* 둥글고 포근한 카드 스타일 */
+        .ac-card {
+            background-color: var(--ac-card);
+            border-radius: 26px;
+            box-shadow: 0 8px 0px rgba(21, 59, 62, 0.08), 0 12px 24px rgba(21, 59, 62, 0.06);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+            border: 3px solid #FFFFFF;
+        }
+
+        .ac-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 0px rgba(21, 59, 62, 0.1), 0 16px 28px rgba(21, 59, 62, 0.08);
+        }
+
+        /* 통통 튀는 버튼 */
+        .ac-btn-primary {
+            background-color: var(--ac-yellow);
+            color: var(--ac-dark);
+            border-radius: 9999px;
+            font-family: 'Jua', sans-serif;
+            box-shadow: 0 4px 0px #D4A11B;
+            transition: all 0.12s ease;
+        }
+        .ac-btn-primary:hover {
+            background-color: var(--ac-yellow-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 5px 0px #D4A11B;
+        }
+        .ac-btn-primary:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0px #D4A11B;
+        }
+
+        .ac-btn-dark {
+            background-color: var(--ac-dark);
+            color: #FFFFFF;
+            border-radius: 9999px;
+            font-family: 'Jua', sans-serif;
+            box-shadow: 0 4px 0px #0B2224;
+            transition: all 0.12s ease;
+        }
+        .ac-btn-dark:hover {
+            background-color: #1F5155;
+        }
+        .ac-btn-dark:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0px #0B2224;
+        }
+
+        /* 배너 배경 패턴 */
+        .banner-day {
+            background: linear-gradient(180deg, #8FD0CE 0%, #BFE7E2 68%, #63B065 68%, #4F9A52 100%);
+        }
+        .banner-night {
+            background: linear-gradient(180deg, #0D1E32 0%, #19314D 68%, #214A3B 68%, #16362A 100%);
+        }
+        .banner-split {
+            background: 
+                linear-gradient(112deg, transparent 49.8%, rgba(13, 30, 50, 0.92) 50%),
+                linear-gradient(180deg, #84C5D6 0%, #BCE3E8 68%, #5AA65F 68%, #468C4B 100%);
+        }
+
+        /* 물결 애니메이션 */
+        @keyframes waveMove {
+            0% { background-position-x: 0px; }
+            100% { background-position-x: 80px; }
+        }
+        .river-water {
+            background-color: #5EC2D6;
+            background-image: 
+                radial-gradient(circle at 20px 20px, rgba(255,255,255,0.28) 4px, transparent 5px),
+                radial-gradient(circle at 60px 55px, rgba(255,255,255,0.22) 5px, transparent 6px);
+            background-size: 80px 80px;
+            animation: waveMove 6s linear infinite;
+            transition: background-color 0.6s ease;
+        }
+        .river-water.night-mode {
+            background-color: #1B3B5A;
+        }
+
+        /* 둥실둥실 애니메이션 */
+        @keyframes floatSoft {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        .float-anim {
+            animation: floatSoft 3s ease-in-out infinite;
+        }
+
+        /* 캐릭터 토큰 */
+        .char-token {
+            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease;
+            cursor: pointer;
+            user-select: none;
+        }
+        .char-token:hover {
+            transform: scale(1.1) translateY(-4px);
+        }
+        .char-token:active {
+            transform: scale(0.95);
+        }
+
+        /* 배너 내 SVG 캐릭터 */
+        .banner-svg-wrap {
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .banner-svg-wrap:hover {
+            transform: translateY(-4px) scale(1.08);
+        }
+
+        /* 배 이동 트랜지션 */
+        .boat-wrap {
+            transition: left 0.55s cubic-bezier(0.45, 0.05, 0.35, 1.15), transform 0.3s ease;
+        }
+        .boat-wrap.left-side {
+            left: 10%;
+        }
+        .boat-wrap.right-side {
+            left: calc(90% - 170px);
+        }
+        @media (max-width: 640px) {
+            .boat-wrap.left-side {
+                left: 6%;
+            }
+            .boat-wrap.right-side {
+                left: calc(94% - 135px);
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 상단 헤더 -->
+    <header class="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="showMenu()">
+            <div class="w-12 h-12 rounded-2xl bg-[#68B07D] flex items-center justify-center text-2xl shadow-md border-2 border-white">
+                🍃
+            </div>
+            <div>
+                <h1 class="font-jua text-3xl sm:text-4xl text-[#153B3E] tracking-tight leading-none">
+                    강 건너기
+                </h1>
+                <p class="text-xs sm:text-sm text-[#496F70] font-bold mt-1">
+                    귀여운 친구들과 함께하는 9단계 두뇌 퍼즐
+                </p>
+            </div>
+        </div>
+        <div class="flex items-center gap-3">
+            <span id="clear-counter" class="bg-white/80 text-[#153B3E] text-xs sm:text-sm font-bold px-3.5 py-2 rounded-full border-2 border-white shadow-sm">
+                성공 0 / 9
+            </span>
+            <button onclick="toggleFullScreen()" class="ac-btn-dark px-4 py-2 text-sm flex items-center gap-1.5">
+                <span>⛶</span> <span class="hidden sm:inline">전체화면</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 메인 컨텐츠 영역 -->
+    <main class="w-full max-w-6xl mx-auto px-4 sm:px-6 pb-12 flex-1">
+        
+        <!-- 1. 스테이지 선택 화면 (9단계 카드 3x3 그리드 고정) -->
+        <section id="menu-view" class="grid grid-cols-3 gap-2.5 sm:gap-5 lg:gap-6 mt-2">
+            <!-- 자바스크립트로 9개의 카드가 생성됩니다 -->
+        </section>
+
+        <!-- 2. 실제 게임 플레이 화면 -->
+        <section id="game-view" class="hidden mt-2">
+            <div class="ac-card p-4 sm:p-6">
+                <!-- 게임 상단 바 -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-4 border-b-2 border-[#EFEAD6]">
+                    <div class="flex items-center gap-3">
+                        <button onclick="showMenu()" class="bg-[#EFEAD6] hover:bg-[#E4DEC3] text-[#153B3E] font-jua px-4 py-2 rounded-full text-sm transition flex items-center gap-1">
+                            ← 목록으로
+                        </button>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span id="game-badge" class="w-7 h-7 rounded-full bg-[#153B3E] text-white font-jua flex items-center justify-center text-sm">1</span>
+                                <h2 id="game-title" class="font-jua text-xl sm:text-2xl text-[#153B3E]">늑대와 양과 양배추</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 sm:gap-3">
+                        <div class="bg-[#FFF4D2] border-2 border-[#F7C948] px-3.5 py-1.5 rounded-full font-jua text-sm sm:text-base text-[#153B3E]">
+                            이동: <span id="move-count" class="text-[#D95338]">0</span>번
+                        </div>
+                        <div id="day-night-pill" class="hidden px-3.5 py-1.5 rounded-full font-jua text-sm bg-[#88C5D8] text-white">
+                            ☀️ 낮
+                        </div>
+                        <button onclick="resetStage()" class="bg-[#EFEAD6] hover:bg-[#E4DEC3] text-[#153B3E] font-jua px-3.5 py-1.5 rounded-full text-sm transition">
+                            ↺ 다시하기
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 규칙 안내 배너 -->
+                <div id="game-rules" class="bg-[#F4F8F5] border-2 border-[#D2E5D9] rounded-2xl p-3.5 mb-5 text-sm sm:text-base text-[#234E4F] leading-relaxed">
+                    <!-- 규칙 텍스트 -->
+                </div>
+
+                <!-- 강 건너기 인터랙티브 보드 -->
+                <div id="board-container" class="relative w-full h-[360px] sm:h-[420px] rounded-3xl overflow-hidden border-4 border-[#FFFFFF] shadow-inner flex flex-col">
+                    
+                    <!-- 배경 하늘/달 -->
+                    <div id="board-sky" class="h-20 bg-[#AEE2EB] transition-colors duration-500 flex items-center justify-between px-8 relative">
+                        <span class="text-3xl opacity-80">☁️</span>
+                        <span id="sky-celestial" class="text-4xl transition-transform duration-500">☀️</span>
+                        <span class="text-2xl opacity-70">☁️</span>
+                    </div>
+
+                    <!-- 강과 양쪽 둑 -->
+                    <div class="relative flex-1 flex">
+                        <!-- 왼쪽 둑 (출발지) -->
+                        <div class="w-[26%] sm:w-[23%] bg-[#7BC47F] border-r-8 border-[#F3E5B6] p-2 sm:p-3 flex flex-col z-10 shadow-md">
+                            <div class="text-center font-jua text-xs sm:text-sm text-white bg-[#153B3E]/40 rounded-full py-0.5 mb-2">
+                                출발지
+                            </div>
+                            <div id="left-bank" class="flex flex-wrap justify-center content-start gap-1.5 sm:gap-2 flex-1 overflow-y-auto">
+                                <!-- 왼쪽 캐릭터들 -->
+                            </div>
+                        </div>
+
+                        <!-- 가운데 강물 -->
+                        <div id="river-area" class="river-water flex-1 relative flex items-center">
+                            <!-- 배 (애니메이션 이동) -->
+                            <div id="boat-element" class="boat-wrap left-side absolute top-1/2 -translate-y-1/2 z-20 flex flex-col items-center">
+                                <!-- 배 위 승객 공간 -->
+                                <div id="boat-passengers" class="flex items-end justify-center gap-1 min-h-[62px] px-2 -mb-2 z-10">
+                                    <!-- 탑승한 캐릭터들 -->
+                                </div>
+                                <!-- 둥근 나무 배 모양 -->
+                                <div class="w-[135px] sm:w-[170px] h-10 bg-[#8C583A] rounded-b-full border-t-4 border-[#B57B56] shadow-lg flex items-center justify-center relative">
+                                    <div class="w-[80%] h-1.5 bg-[#6E4229] rounded-full opacity-60"></div>
+                                    <span id="boat-capacity-badge" class="absolute -bottom-6 text-[11px] font-jua text-white bg-[#153B3E]/60 px-2 py-0.5 rounded-full">
+                                        최대 2명
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 오른쪽 둑 (도착지) -->
+                        <div class="w-[26%] sm:w-[23%] bg-[#7BC47F] border-l-8 border-[#F3E5B6] p-2 sm:p-3 flex flex-col z-10 shadow-md">
+                            <div class="text-center font-jua text-xs sm:text-sm text-white bg-[#153B3E]/40 rounded-full py-0.5 mb-2">
+                                도착지
+                            </div>
+                            <div id="right-bank" class="flex flex-wrap justify-center content-start gap-1.5 sm:gap-2 flex-1 overflow-y-auto">
+                                <!-- 오른쪽 캐릭터들 -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 하단 조작 버튼 & 상태 메시지 -->
+                <div class="mt-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div id="status-message" class="text-sm sm:text-base font-bold text-[#153B3E] bg-[#FFF8E6] border-2 border-[#EFE0B4] rounded-2xl px-4 py-2.5 flex-1 w-full text-center sm:text-left">
+                        배에 태울 캐릭터를 클릭하세요!
+                    </div>
+                    <button id="row-btn" onclick="rowBoat()" class="ac-btn-primary px-8 py-3.5 text-lg sm:text-xl w-full sm:w-auto flex items-center justify-center gap-2 shrink-0">
+                        <span>🚣</span> 강 건너기
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 알림 / 실패 / 성공 모달 (alert() 대신 사용) -->
+    <div id="modal-overlay" class="fixed inset-0 bg-[#153B3E]/50 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="ac-card max-w-sm w-full p-6 text-center transform transition-all scale-100">
+            <div id="modal-icon" class="text-6xl mb-3 float-anim">🎉</div>
+            <h3 id="modal-title" class="font-jua text-2xl text-[#153B3E] mb-2">성공!</h3>
+            <p id="modal-desc" class="text-sm sm:text-base text-[#496F70] mb-6 leading-relaxed">
+                모든 친구들을 무사히 건너편으로 옮겼어요!
+            </p>
+            <div class="flex items-center justify-center gap-3">
+                <button id="modal-btn-secondary" onclick="closeModal()" class="bg-[#EFEAD6] hover:bg-[#E4DEC3] text-[#153B3E] font-jua px-5 py-2.5 rounded-full text-base transition hidden">
+                    목록으로
+                </button>
+                <button id="modal-btn-primary" onclick="closeModal()" class="ac-btn-primary px-6 py-2.5 text-base">
+                    확인
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =====================================================================
+         * 0. 동물의 숲 스타일 커스텀 SVG 캐릭터 일러스트레이터
+         * ===================================================================== */
+        function getCharSVG(key, size = 56) {
+            const blush = `<ellipse cx="21" cy="37" rx="3.2" ry="1.8" fill="#F9A8D4" opacity="0.7"/><ellipse cx="43" cy="37" rx="3.2" ry="1.8" fill="#F9A8D4" opacity="0.7"/>`;
+            const eyes = `<circle cx="25" cy="32" r="2.6" fill="#2B2118"/><circle cx="25.9" cy="31" r="0.9" fill="#FFF"/><circle cx="39" cy="32" r="2.6" fill="#2B2118"/><circle cx="39.9" cy="31" r="0.9" fill="#FFF"/>`;
+            const smile = `<path d="M29.5 36.5 Q32 39 34.5 36.5" stroke="#2B2118" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+
+            const map = {
+                farmer: `<ellipse cx="32" cy="54" rx="13" ry="10" fill="#5D9CEC"/><path d="M24 45 L32 53 L40 45" fill="#F5F7FA"/><circle cx="32" cy="33" r="14" fill="#FFDEC2"/>${eyes}${blush}${smile}<path d="M6 25 L32 8 L58 25 Z" fill="#E6C27A" stroke="#C79F52" stroke-width="1.8" stroke-linejoin="round"/><path d="M18 17 L46 17 M12 21.5 L52 21.5" stroke="#C79F52" stroke-width="1.3"/>`,
+                wolf: `<polygon points="16,24 20,8 29,18" fill="#7D8894"/><polygon points="48,24 44,8 35,18" fill="#7D8894"/><polygon points="19,21 21,12 26,18" fill="#B6C0C9"/><polygon points="45,21 43,12 38,18" fill="#B6C0C9"/><ellipse cx="32" cy="52" rx="13" ry="11" fill="#7D8894"/><ellipse cx="32" cy="53" rx="7" ry="8" fill="#E6EAF0"/><circle cx="32" cy="33" r="15" fill="#7D8894"/><ellipse cx="32" cy="38" rx="10" ry="7" fill="#E6EAF0"/>${eyes}<ellipse cx="32" cy="35" rx="3.2" ry="2.2" fill="#2B2118"/><path d="M29 38.5 L32 40.5 L35 38.5" stroke="#2B2118" stroke-width="1.5" fill="none" stroke-linecap="round"/>`,
+                sheep: `<rect x="23" y="49" width="5" height="9" rx="2.5" fill="#D2B49C"/><rect x="36" y="49" width="5" height="9" rx="2.5" fill="#D2B49C"/><circle cx="32" cy="40" r="15" fill="#FFFDF5" stroke="#EAE4D3" stroke-width="1.5"/><circle cx="20" cy="36" r="7" fill="#FFFDF5"/><circle cx="44" cy="36" r="7" fill="#FFFDF5"/><circle cx="32" cy="23" r="8" fill="#FFFDF5"/><circle cx="24" cy="25" r="6" fill="#FFFDF5"/><circle cx="40" cy="25" r="6" fill="#FFFDF5"/><ellipse cx="32" cy="34" rx="11" ry="9" fill="#FCE2CA"/>${eyes}${blush}${smile}`,
+                cabbage: `<circle cx="32" cy="38" r="18" fill="#68B85C"/><path d="M16 34 C14 20, 26 16, 32 24 C38 16, 50 20, 48 34 C50 48, 38 56, 32 54 C26 56, 14 48, 16 34 Z" fill="#8CD475"/><path d="M21 36 C21 25, 43 25, 43 36 C43 49, 21 49, 21 36 Z" fill="#B2E89B"/><circle cx="26" cy="37" r="2.2" fill="#2B2118"/><circle cx="38" cy="37" r="2.2" fill="#2B2118"/><ellipse cx="22" cy="41" rx="2.8" ry="1.5" fill="#F9A8D4" opacity="0.7"/><ellipse cx="42" cy="41" rx="2.8" ry="1.5" fill="#F9A8D4" opacity="0.7"/><path d="M29.5 41 Q32 43.5 34.5 41" stroke="#2B2118" stroke-width="1.6" fill="none" stroke-linecap="round"/>`,
+                k1: `<rect x="21" y="44" width="22" height="14" rx="7" fill="#F59E0B"/><circle cx="32" cy="32" r="14" fill="#FFDEC2"/><path d="M18 28 C18 15, 46 15, 46 28 Z" fill="#FBBF24"/><rect x="16" y="26" width="32" height="4" rx="2" fill="#D97706"/>${eyes}${blush}${smile}`,
+                k2: `<rect x="21" y="44" width="22" height="14" rx="7" fill="#EC4899"/><circle cx="17" cy="24" r="5.5" fill="#3B2F2F"/><circle cx="47" cy="24" r="5.5" fill="#3B2F2F"/><circle cx="32" cy="32" r="14" fill="#FFDEC2"/><path d="M18 29 C18 16, 46 16, 46 29 C42 23, 22 23, 18 29 Z" fill="#3B2F2F"/>${eyes}${blush}${smile}`,
+                k3: `<rect x="21" y="44" width="22" height="14" rx="7" fill="#3B82F6"/><circle cx="32" cy="32" r="14" fill="#FFDEC2"/><path d="M18 28 C18 15, 46 15, 46 28 C41 22, 23 22, 18 28 Z" fill="#4B3621"/>${eyes}${blush}${smile}`,
+                g1: `<path d="M18 52 L18 28 C18 14, 46 14, 46 28 L46 52 Q42 47 38 52 Q34 47 30 52 Q26 47 22 52 Q20 49 18 52 Z" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1.5"/>${eyes}${blush}${smile}`,
+                g2: `<path d="M18 52 L18 28 C18 14, 46 14, 46 28 L46 52 Q42 47 38 52 Q34 47 30 52 Q26 47 22 52 Q20 49 18 52 Z" fill="#ECFEFF" stroke="#A5F3FC" stroke-width="1.5"/><path d="M26 17 L32 21 L38 17 L38 23 L32 19 L26 23 Z" fill="#F472B6"/>${eyes}${blush}${smile}`,
+                g3: `<path d="M18 52 L18 28 C18 14, 46 14, 46 28 L46 52 Q42 47 38 52 Q34 47 30 52 Q26 47 22 52 Q20 49 18 52 Z" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1.5"/><rect x="23" y="10" width="18" height="10" rx="2" fill="#4C1D95"/><rect x="19" y="18" width="26" height="4" rx="2" fill="#6D28D9"/>${eyes}${blush}${smile}`,
+                shepherd: `<rect x="21" y="45" width="22" height="14" rx="7" fill="#4F9A65"/><circle cx="32" cy="33" r="14" fill="#FFDEC2"/><ellipse cx="32" cy="22" rx="19" ry="5" fill="#E6C27A"/><path d="M21 22 C21 12, 43 12, 43 22 Z" fill="#E6C27A" stroke="#C79F52" stroke-width="1.5"/><rect x="21" y="19" width="22" height="3.5" fill="#D95338"/>${eyes}${blush}${smile}`,
+                rabbit: `<ellipse cx="25" cy="14" rx="4.5" ry="12" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1.2"/><ellipse cx="39" cy="14" rx="4.5" ry="12" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1.2"/><ellipse cx="25" cy="15" rx="2.2" ry="8" fill="#FBCFE8"/><ellipse cx="39" cy="15" rx="2.2" ry="8" fill="#FBCFE8"/><ellipse cx="32" cy="51" rx="11" ry="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1.2"/><circle cx="32" cy="34" r="13.5" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1.2"/>${eyes}${blush}<circle cx="32" cy="35" r="2" fill="#F472B6"/>${smile}`,
+                fox: `<polygon points="16,26 19,10 29,20" fill="#EA7B34"/><polygon points="48,26 45,10 35,20" fill="#EA7B34"/><polygon points="19,22 21,14 26,20" fill="#3B2F2F"/><polygon points="45,22 43,14 38,20" fill="#3B2F2F"/><ellipse cx="32" cy="51" rx="12" ry="10" fill="#EA7B34"/><circle cx="32" cy="34" r="14" fill="#EA7B34"/><path d="M18 35 Q32 48 46 35 Q32 30 18 35 Z" fill="#FFFDF5"/>${eyes}<ellipse cx="32" cy="36" rx="2.8" ry="2" fill="#2B2118"/>${smile}`,
+                owl: `<ellipse cx="32" cy="40" rx="15" ry="17" fill="#9C6F44"/><ellipse cx="32" cy="44" rx="10" ry="11" fill="#E8D2B5"/><circle cx="25" cy="30" r="6.5" fill="#FFF8E7"/><circle cx="39" cy="30" r="6.5" fill="#FFF8E7"/><circle cx="25" cy="30" r="2.8" fill="#2B2118"/><circle cx="39" cy="30" r="2.8" fill="#2B2118"/><polygon points="29,34 35,34 32,40" fill="#F59E0B"/><polygon points="19,24 23,16 28,23" fill="#9C6F44"/><polygon points="45,24 41,16 36,23" fill="#9C6F44"/>`,
+                carrot: `<path d="M32 18 L25 8 M32 18 L32 6 M32 18 L39 8" stroke="#5EB553" stroke-width="4" stroke-linecap="round"/><path d="M21 24 C21 18, 43 18, 43 24 L35 52 C34 55, 30 55, 29 52 Z" fill="#F97316"/><circle cx="27" cy="31" r="2.2" fill="#2B2118"/><circle cx="37" cy="31" r="2.2" fill="#2B2118"/>${blush}<path d="M29.5 35 Q32 37.5 34.5 35" stroke="#2B2118" stroke-width="1.6" fill="none" stroke-linecap="round"/>`,
+                mom: `<path d="M18 56 L22 40 L42 40 L46 56 Z" fill="#E879A3"/><circle cx="32" cy="30" r="14" fill="#FFDEC2"/><path d="M16 32 C16 14, 48 14, 48 32 C44 21, 20 21, 16 32 Z" fill="#6D4C41"/><circle cx="32" cy="14" r="6" fill="#6D4C41"/>${eyes}${blush}${smile}`,
+                daughter: `<path d="M21 56 L24 42 L40 42 L43 56 Z" fill="#A78BFA"/><circle cx="32" cy="32" r="13" fill="#FFDEC2"/><path d="M19 29 C19 16, 45 16, 45 29 C40 22, 24 22, 19 29 Z" fill="#5D4037"/>${eyes}${blush}${smile}`,
+                m: `<rect x="21" y="44" width="22" height="14" rx="7" fill="#374151"/><rect x="29" y="44" width="6" height="4" fill="#FFFFFF"/><circle cx="32" cy="32" r="14" fill="#FFDEC2"/><rect x="16" y="21" width="32" height="4" rx="2" fill="#1F2937"/><path d="M22 21 L24 13 L40 13 L42 21 Z" fill="#1F2937"/>${eyes}${blush}${smile}`,
+                c: `<rect x="21" y="44" width="22" height="14" rx="7" fill="#D97706"/><circle cx="32" cy="32" r="14" fill="#86EFAC"/><polygon points="20,22 24,10 30,20" fill="#4D7C0F"/><polygon points="29,19 32,7 35,19" fill="#4D7C0F"/><polygon points="34,20 40,10 44,22" fill="#4D7C0F"/>${eyes}${blush}${smile}`,
+                boss_bandit: `<rect x="20" y="44" width="24" height="14" rx="7" fill="#92400E"/><circle cx="32" cy="32" r="14" fill="#FFDEC2"/><path d="M18 35 C18 46, 46 46, 46 35 L46 33 L18 33 Z" fill="#292524"/><rect x="19" y="18" width="26" height="8" rx="3" fill="#D97706"/>${eyes}`,
+                sub_bandit: `<rect x="22" y="45" width="20" height="13" rx="6" fill="#D97706"/><circle cx="32" cy="33" r="13" fill="#FFDEC2"/><rect x="20" y="20" width="24" height="7" rx="3" fill="#92400E"/>${eyes}${blush}${smile}`,
+                boss_robber: `<rect x="20" y="44" width="24" height="14" rx="7" fill="#4C1D95"/><circle cx="32" cy="32" r="14" fill="#FFDEC2"/><rect x="19" y="27" width="26" height="8" rx="4" fill="#1F2937"/><circle cx="25" cy="31" r="2.2" fill="#FFF"/><circle cx="39" cy="31" r="2.2" fill="#FFF"/><path d="M18 22 L46 22 L40 12 L24 12 Z" fill="#312E81"/>`,
+                sub_robber: `<rect x="22" y="45" width="20" height="13" rx="6" fill="#6D28D9"/><circle cx="32" cy="33" r="13" fill="#FFDEC2"/><rect x="20" y="28" width="24" height="7" rx="3.5" fill="#374151"/><circle cx="26" cy="31.5" r="2" fill="#FFF"/><circle cx="38" cy="31.5" r="2" fill="#FFF"/>`,
+                boss_pirate: `<rect x="20" y="44" width="24" height="14" rx="7" fill="#B91C1C"/><circle cx="32" cy="32" r="14" fill="#FFDEC2"/><path d="M14 23 Q32 8 50 23 Q32 19 14 23 Z" fill="#1F2937"/><circle cx="32" cy="17" r="3" fill="#FFFFFF"/><circle cx="25" cy="32" r="3.5" fill="#1F2937"/><circle cx="39" cy="32" r="2.5" fill="#1F2937"/>${smile}`,
+                sub_pirate: `<rect x="22" y="45" width="20" height="13" rx="6" fill="#EF4444"/><circle cx="32" cy="33" r="13" fill="#FFDEC2"/><path d="M19 26 C19 17, 45 17, 45 26 Z" fill="#DC2626"/>${eyes}${blush}${smile}`,
+                human: `<rect x="21" y="44" width="22" height="14" rx="7" fill="#60A5FA"/><circle cx="32" cy="32" r="14" fill="#FFDEC2"/><path d="M19 28 C19 16, 45 16, 45 28 Z" fill="#3B2F2F"/>${eyes}${blush}${smile}`,
+                tiger: `<circle cx="20" cy="20" r="6" fill="#F59E0B"/><circle cx="44" cy="20" r="6" fill="#F59E0B"/><ellipse cx="32" cy="51" rx="12" ry="10" fill="#F59E0B"/><circle cx="32" cy="34" r="14.5" fill="#F59E0B"/><path d="M26 21 L29 27 L32 21 L35 27 L38 21" stroke="#3B2F2F" stroke-width="2" fill="none"/><path d="M18 32 L23 33 M46 32 L41 33" stroke="#3B2F2F" stroke-width="2"/><ellipse cx="32" cy="39" rx="7" ry="5" fill="#FFF8E7"/>${eyes}<ellipse cx="32" cy="37" rx="2.5" ry="1.8" fill="#2B2118"/>${smile}`,
+                flute: `<rect x="26" y="10" width="12" height="44" rx="6" fill="#84CC16" stroke="#4D7C0F" stroke-width="2"/><circle cx="32" cy="20" r="2.2" fill="#2B2118"/><circle cx="32" cy="29" r="2.2" fill="#2B2118"/><circle cx="32" cy="38" r="2.2" fill="#2B2118"/><circle cx="32" cy="47" r="2.2" fill="#2B2118"/><circle cx="20" cy="18" r="3" fill="#FDE047"/><circle cx="44" cy="28" r="2.5" fill="#FDE047"/>`,
+                thief: `<rect x="21" y="44" width="22" height="14" rx="7" fill="#374151"/><circle cx="32" cy="32" r="14" fill="#FFDEC2"/><rect x="19" y="27" width="26" height="7" rx="3.5" fill="#1F2937"/><circle cx="25" cy="30.5" r="2" fill="#FFF"/><circle cx="39" cy="30.5" r="2" fill="#FFF"/><path d="M19 23 C19 15, 45 15, 45 23 Z" fill="#B91C1C"/>`,
+                gold: `<path d="M26 18 L22 12 L42 12 L38 18 Z" fill="#D97706"/><ellipse cx="32" cy="38" rx="18" ry="17" fill="#FBBF24" stroke="#D97706" stroke-width="2"/><rect x="25" y="16" width="14" height="5" rx="2.5" fill="#B45309"/><text x="32" y="43" text-anchor="middle" font-size="13" font-weight="bold" fill="#78350F">₩</text>`,
+                hunter: `<rect x="21" y="44" width="22" height="14" rx="7" fill="#15803D"/><circle cx="32" cy="32" r="14" fill="#FFDEC2"/><path d="M17 24 L47 24 L42 13 L22 13 Z" fill="#166534"/><polygon points="40,16 50,8 46,20" fill="#DC2626"/>${eyes}${blush}${smile}`,
+                dog: `<ellipse cx="17" cy="34" rx="5" ry="11" fill="#A16207"/><ellipse cx="47" cy="34" rx="5" ry="11" fill="#A16207"/><ellipse cx="32" cy="51" rx="12" ry="9" fill="#D97706"/><circle cx="32" cy="33" r="13.5" fill="#D97706"/><ellipse cx="32" cy="38" rx="8" ry="6" fill="#FDE68A"/>${eyes}<ellipse cx="32" cy="35" rx="2.8" ry="2" fill="#2B2118"/>${smile}`
+            };
+
+            const inner = map[key] || `<circle cx="32" cy="32" r="18" fill="#F7C948"/>${eyes}${blush}${smile}`;
+            return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" class="drop-shadow-sm overflow-visible">${inner}</svg>`;
+        }
+
+        /* =====================================================================
+         * 1. 9가지 강 건너기 스테이지 데이터 및 규칙 정의
+         * ===================================================================== */
+        const STAGES = [
+            {
+                id: 1, title: "늑대와 양과 양배추",
+                desc: "뱃사공은 늑대, 양, 양배추를 모두 무사히 강 건너로 옮겨야 해요.",
+                rules: "배에는 뱃사공 외에 <b>최대 1개</b>만 태울 수 있어요. 뱃사공이 없는 곳에서 <b>늑대와 양</b>, 또는 <b>양과 양배추</b>만 남으면 안 됩니다!",
+                bannerClass: "banner-day", celestial: "☀️", boatCapacity: 2, hasDayNight: false,
+                entities: [
+                    { id: "farmer", name: "뱃사공", svgKey: "farmer", type: "driver", color: "#FFF4D2" },
+                    { id: "wolf", name: "늑대", svgKey: "wolf", type: "wolf", color: "#E6EAF0" },
+                    { id: "sheep", name: "양", svgKey: "sheep", type: "sheep", color: "#FFFFFF" },
+                    { id: "cabbage", name: "양배추", svgKey: "cabbage", type: "cabbage", color: "#DCF5D5" }
+                ],
+                validateBoat: (boat) => boat.some(e => e.type === "driver"),
+                boatError: "배를 저을 수 있는 뱃사공이 타야 해요!",
+                validateBank: (bank) => {
+                    const has = (t) => bank.some(e => e.type === t);
+                    if (has("driver")) return { ok: true };
+                    if (has("wolf") && has("sheep")) return { ok: false, msg: "늑대가 양을 잡아먹고 말았어요!" };
+                    if (has("sheep") && has("cabbage")) return { ok: false, msg: "양이 양배추를 다 먹어버렸어요!" };
+                    return { ok: true };
+                }
+            },
+            {
+                id: 2, title: "등불과 유령",
+                desc: "아이 셋과 유령 셋을, 캄캄한 곳에 함께 두지 말고 모두 강 건너로 옮기세요.",
+                rules: "배에는 <b>최대 2명</b>이 탈 수 있으며 누군가는 꼭 노를 저어야 해요. 한쪽 강가에서 <b>유령 수가 아이 수보다 많아지면</b> 아이들이 깜짝 놀라요!",
+                bannerClass: "banner-night", celestial: "🌙", boatCapacity: 2, hasDayNight: false,
+                entities: [
+                    { id: "k1", name: "아이1", svgKey: "k1", type: "kid", color: "#FEF3C7" },
+                    { id: "k2", name: "아이2", svgKey: "k2", type: "kid", color: "#FCE7F3" },
+                    { id: "k3", name: "아이3", svgKey: "k3", type: "kid", color: "#DBEAFE" },
+                    { id: "g1", name: "유령1", svgKey: "g1", type: "ghost", color: "#F5F3FF" },
+                    { id: "g2", name: "유령2", svgKey: "g2", type: "ghost", color: "#ECFEFF" },
+                    { id: "g3", name: "유령3", svgKey: "g3", type: "ghost", color: "#EEF2FF" }
+                ],
+                validateBoat: (boat) => boat.length >= 1,
+                boatError: "배에 최소 1명은 타야 움직일 수 있어요!",
+                validateBank: (bank) => {
+                    const kids = bank.filter(e => e.type === "kid").length;
+                    const ghosts = bank.filter(e => e.type === "ghost").length;
+                    if (kids > 0 && ghosts > kids) return { ok: false, msg: "어두운 곳에서 유령이 아이보다 많아져 아이들이 깜짝 놀랐어요!" };
+                    return { ok: true };
+                }
+            },
+            {
+                id: 3, title: "낮과 밤",
+                desc: "배가 건널 때마다 낮과 밤이 바뀌어요. 목동이 토끼, 여우, 부엉이, 당근, 배추를 모두 무사히 옮겨야 해요.",
+                rules: "배가 건널 때마다 <b>낮 ↔ 밤</b>이 바뀝니다! 목동이 없는 곳에서: <b>토끼-당근, 토끼-배추, 여우-토끼</b> 금지! <b>밤</b>에는 부엉이가 깨어나 <b>부엉이-토끼</b>도 위험해요!",
+                bannerClass: "banner-split", celestial: "☀️", boatCapacity: 2, hasDayNight: true,
+                entities: [
+                    { id: "shepherd", name: "목동", svgKey: "shepherd", type: "driver", color: "#FFF4D2" },
+                    { id: "rabbit", name: "토끼", svgKey: "rabbit", type: "rabbit", color: "#FFFFFF" },
+                    { id: "fox", name: "여우", svgKey: "fox", type: "fox", color: "#FFEDD5" },
+                    { id: "owl", name: "부엉이", svgKey: "owl", type: "owl", color: "#F5EBDC" },
+                    { id: "carrot", name: "당근", svgKey: "carrot", type: "carrot", color: "#FFE4D1" },
+                    { id: "cabbage", name: "배추", svgKey: "cabbage", type: "cabbage", color: "#DCF5D5" }
+                ],
+                validateBoat: (boat) => boat.some(e => e.type === "driver"),
+                boatError: "목동이 배에 타야 노를 저을 수 있어요!",
+                validateBank: (bank, isNight) => {
+                    const has = (t) => bank.some(e => e.type === t);
+                    if (has("driver")) return { ok: true };
+                    if (has("fox") && has("rabbit")) return { ok: false, msg: "여우가 토끼를 쫓아가고 말았어요!" };
+                    if (has("rabbit") && has("carrot")) return { ok: false, msg: "토끼가 당근을 아삭아삭 다 먹었어요!" };
+                    if (has("rabbit") && has("cabbage")) return { ok: false, msg: "토끼가 배추를 다 먹어버렸어요!" };
+                    if (isNight && has("owl") && has("rabbit")) return { ok: false, msg: "밤이 되어 깨어난 부엉이가 토끼를 놀라게 했어요!" };
+                    return { ok: true };
+                }
+            },
+            {
+                id: 4, title: "엄마와 다섯 딸",
+                desc: "엄마와 다섯 딸을 아무도 싸우지 않게 모두 강 건너로 옮기세요.",
+                rules: "배에는 <b>최대 2명</b>이 탈 수 있으며 <b>엄마</b>나 <b>큰딸(10살)</b>만 노를 저을 수 있어요. 엄마가 없는 곳에서 <b>언니와 동생의 나이 차이가 1살(이웃한 숫자)</b>이면 티격태격 싸워요!",
+                bannerClass: "banner-day", celestial: "☀️", boatCapacity: 2, hasDayNight: false,
+                entities: [
+                    { id: "mom", name: "엄마", svgKey: "mom", type: "mom", age: 99, color: "#FCE7F3" },
+                    { id: "d1", name: "10살", svgKey: "daughter", type: "daughter", age: 10, color: "#EDE9FE" },
+                    { id: "d2", name: "9살", svgKey: "daughter", type: "daughter", age: 9, color: "#DBEAFE" },
+                    { id: "d3", name: "8살", svgKey: "daughter", type: "daughter", age: 8, color: "#D1FAE5" },
+                    { id: "d4", name: "7살", svgKey: "daughter", type: "daughter", age: 7, color: "#FEF3C7" },
+                    { id: "d5", name: "6살", svgKey: "daughter", type: "daughter", age: 6, color: "#FFEDD5" }
+                ],
+                validateBoat: (boat) => boat.some(e => e.type === "mom" || e.age === 10),
+                boatError: "엄마나 10살 큰딸이 타야 노를 저을 수 있어요!",
+                validateBank: (bank) => {
+                    if (bank.some(e => e.type === "mom")) return { ok: true };
+                    const ages = bank.filter(e => e.type === "daughter").map(e => e.age);
+                    for (let i = 0; i < ages.length; i++) {
+                        for (let j = i + 1; j < ages.length; j++) {
+                            if (Math.abs(ages[i] - ages[j]) === 1) return { ok: false, msg: `엄마가 없어서 ${ages[i]}살과 ${ages[j]}살이 싸우고 말았어요!` };
+                        }
+                    }
+                    return { ok: true };
+                }
+            },
+            {
+                id: 5, title: "선교사와 식인종",
+                desc: "선교사 셋과 식인종 셋을 아무도 다치지 않게 모두 강 건너로 옮기세요.",
+                rules: "고전 명작 퍼즐! 배에는 <b>최대 2명</b>이 탈 수 있어요. 한쪽 강가에서 <b>식인종 수가 선교사 수보다 많아지면</b> 선교사가 위험해집니다!",
+                bannerClass: "banner-day", celestial: "☀️", boatCapacity: 2, hasDayNight: false,
+                entities: [
+                    { id: "m1", name: "선교사", svgKey: "m", type: "m", color: "#DBEAFE" },
+                    { id: "m2", name: "선교사", svgKey: "m", type: "m", color: "#DBEAFE" },
+                    { id: "m3", name: "선교사", svgKey: "m", type: "m", color: "#DBEAFE" },
+                    { id: "c1", name: "식인종", svgKey: "c", type: "c", color: "#DCFCE7" },
+                    { id: "c2", name: "식인종", svgKey: "c", type: "c", color: "#DCFCE7" },
+                    { id: "c3", name: "식인종", svgKey: "c", type: "c", color: "#DCFCE7" }
+                ],
+                validateBoat: (boat) => boat.length >= 1,
+                boatError: "배에 최소 1명은 타야 움직일 수 있어요!",
+                validateBank: (bank) => {
+                    const m = bank.filter(e => e.type === "m").length;
+                    const c = bank.filter(e => e.type === "c").length;
+                    if (m > 0 && c > m) return { ok: false, msg: "식인종이 선교사보다 많아졌어요! 위험해요!" };
+                    return { ok: true };
+                }
+            },
+            {
+                id: 6, title: "세 두목과 부하",
+                desc: "산적, 강도, 해적 두목과 부하 여섯 명을 아무도 위험하지 않게 모두 강 건너로 옮기세요.",
+                rules: "각 팀(산적/강도/해적)은 <b>두목이 없을 때</b> 다른 팀의 <b>두목과 함께</b> 있으면 위험해요! 배에는 <b>최대 2명</b>이 탈 수 있습니다.",
+                bannerClass: "banner-day", celestial: "☀️", boatCapacity: 2, hasDayNight: false,
+                entities: [
+                    { id: "b1", name: "산적장", svgKey: "boss_bandit", team: "bandit", role: "boss", color: "#FEF3C7" },
+                    { id: "s1", name: "산적", svgKey: "sub_bandit", team: "bandit", role: "sub", color: "#FFFBEB" },
+                    { id: "b2", name: "강도장", svgKey: "boss_robber", team: "robber", role: "boss", color: "#EDE9FE" },
+                    { id: "s2", name: "강도", svgKey: "sub_robber", team: "robber", role: "sub", color: "#F5F3FF" },
+                    { id: "b3", name: "해적장", svgKey: "boss_pirate", team: "pirate", role: "boss", color: "#FEE2E2" },
+                    { id: "s3", name: "해적", svgKey: "sub_pirate", team: "pirate", role: "sub", color: "#FEF2F2" }
+                ],
+                validateBoat: (boat) => boat.length >= 1,
+                boatError: "배에 최소 1명은 타야 해요!",
+                validateBank: (bank) => {
+                    const teams = ["bandit", "robber", "pirate"];
+                    for (const t of teams) {
+                        const hasSub = bank.some(e => e.team === t && e.role === "sub");
+                        const hasOwnBoss = bank.some(e => e.team === t && e.role === "boss");
+                        const hasOtherBoss = bank.some(e => e.team !== t && e.role === "boss");
+                        if (hasSub && !hasOwnBoss && hasOtherBoss) return { ok: false, msg: "자기 두목 없이 다른 팀 두목과 남겨져 부하가 위험해졌어요!" };
+                    }
+                    return { ok: true };
+                }
+            },
+            {
+                id: 7, title: "호랑이와 마법 피리",
+                desc: "사람 셋과 호랑이 셋, 그리고 마법 피리를 아무도 다치지 않게 모두 강 건너로 옮기세요.",
+                rules: "<b>마법 피리</b>가 있는 곳에서는 호랑이가 온순해져요! 하지만 피리가 없는 곳에서 <b>호랑이 수가 사람보다 많으면</b> 위험합니다. (배 최대 2칸)",
+                bannerClass: "banner-day", celestial: "☀️", boatCapacity: 2, hasDayNight: false,
+                entities: [
+                    { id: "h1", name: "사람1", svgKey: "human", type: "human", color: "#D1FAE5" },
+                    { id: "h2", name: "사람2", svgKey: "human", type: "human", color: "#FCE7F3" },
+                    { id: "h3", name: "사람3", svgKey: "human", type: "human", color: "#DBEAFE" },
+                    { id: "t1", name: "호랑이1", svgKey: "tiger", type: "tiger", color: "#FFEDD5" },
+                    { id: "t2", name: "호랑이2", svgKey: "tiger", type: "tiger", color: "#FFEDD5" },
+                    { id: "t3", name: "호랑이3", svgKey: "tiger", type: "tiger", color: "#FFEDD5" },
+                    { id: "flute", name: "마법피리", svgKey: "flute", type: "flute", color: "#ECFCCB" }
+                ],
+                validateBoat: (boat) => boat.some(e => e.type === "human"),
+                boatError: "배는 사람이 타야 움직일 수 있어요!",
+                validateBank: (bank) => {
+                    if (bank.some(e => e.type === "flute")) return { ok: true };
+                    const h = bank.filter(e => e.type === "human").length;
+                    const t = bank.filter(e => e.type === "tiger").length;
+                    if (h > 0 && t > h) return { ok: false, msg: "마법 피리가 없는 곳에서 호랑이가 사람보다 많아졌어요!" };
+                    return { ok: true };
+                }
+            },
+            {
+                id: 8, title: "도둑과 금화",
+                desc: "도둑 셋과 금화 세 자루를, 아무도 금화를 들고 달아나지 못하게 모두 강 건너로 옮기세요.",
+                rules: "금화 자루의 <b>금액 합계</b>가 그 곳에 있는 <b>도둑의 한도 합계</b>보다 크면 도둑이 욕심을 내어 달아나요! (배 최대 2칸)",
+                bannerClass: "banner-day", celestial: "☀️", boatCapacity: 2, hasDayNight: false,
+                entities: [
+                    { id: "th1", name: "도둑(1000)", svgKey: "thief", type: "thief", val: 1000, color: "#FEE2E2" },
+                    { id: "g1", name: "금화 1000", svgKey: "gold", type: "gold", val: 1000, color: "#FEF9C3" },
+                    { id: "th2", name: "도둑(700)", svgKey: "thief", type: "thief", val: 700, color: "#DBEAFE" },
+                    { id: "g2", name: "금화 700", svgKey: "gold", type: "gold", val: 700, color: "#FEF9C3" },
+                    { id: "th3", name: "도둑(300)", svgKey: "thief", type: "thief", val: 300, color: "#DCFCE7" },
+                    { id: "g3", name: "금화 300", svgKey: "gold", type: "gold", val: 300, color: "#FEF9C3" }
+                ],
+                validateBoat: (boat) => boat.some(e => e.type === "thief"),
+                boatError: "금화만으로는 배가 움직일 수 없어요!",
+                validateBank: (bank) => {
+                    const thieves = bank.filter(e => e.type === "thief");
+                    const golds = bank.filter(e => e.type === "gold");
+                    if (thieves.length === 0 || golds.length === 0) return { ok: true };
+                    const thiefCap = thieves.reduce((acc, e) => acc + e.val, 0);
+                    const goldSum = golds.reduce((acc, e) => acc + e.val, 0);
+                    if (goldSum > thiefCap) return { ok: false, msg: `금화(${goldSum})가 도둑의 한도(${thiefCap})를 넘어 도둑이 욕심을 냈어요!` };
+                    return { ok: true };
+                }
+            },
+            {
+                id: 9, title: "사냥꾼과 해적과 산적",
+                desc: "사냥꾼과 사냥개, 해적 둘과 산적 둘을 아무도 다치지 않게 모두 강 건너로 옮기세요.",
+                rules: "최종 보스 단계! <b>사냥꾼</b>이 없는 곳에서 <b>사냥개</b>가 다른 사람과 남으면 짖어요! 또한 한쪽 강가에서 <b>해적과 산적</b>이 만날 때 숫자가 다르면 다툼이 일어납니다. (배 최대 3명)",
+                bannerClass: "banner-day", celestial: "☀️", boatCapacity: 3, hasDayNight: false,
+                entities: [
+                    { id: "hunter", name: "사냥꾼", svgKey: "hunter", type: "hunter", color: "#DCFCE7" },
+                    { id: "dog", name: "사냥개", svgKey: "dog", type: "dog", color: "#FFEDD5" },
+                    { id: "p1", name: "해적1", svgKey: "sub_pirate", type: "pirate", color: "#FEE2E2" },
+                    { id: "p2", name: "해적2", svgKey: "sub_pirate", type: "pirate", color: "#FEE2E2" },
+                    { id: "b1", name: "산적1", svgKey: "sub_bandit", type: "bandit", color: "#F1F5F9" },
+                    { id: "b2", name: "산적2", svgKey: "sub_bandit", type: "bandit", color: "#F1F5F9" }
+                ],
+                validateBoat: (boat) => boat.some(e => e.type !== "dog"),
+                boatError: "사냥개 혼자서는 배를 저을 수 없어요!",
+                validateBank: (bank) => {
+                    const hasHunter = bank.some(e => e.type === "hunter");
+                    const hasDog = bank.some(e => e.type === "dog");
+                    const others = bank.filter(e => e.type !== "hunter" && e.type !== "dog").length;
+                    if (hasDog && !hasHunter && others > 0) return { ok: false, msg: "사냥꾼이 없는 곳에서 사냥개가 다른 친구들을 보고 짖었어요!" };
+                    const pirates = bank.filter(e => e.type === "pirate").length;
+                    const bandits = bank.filter(e => e.type === "bandit").length;
+                    if (pirates > 0 && bandits > 0 && pirates !== bandits) return { ok: false, msg: "해적과 산적의 수가 달라 다툼이 일어났어요!" };
+                    return { ok: true };
+                }
+            }
+        ];
+
+        /* =====================================================================
+         * 2. 상태 관리 및 로컬 스토리지
+         * ===================================================================== */
+        let records = JSON.parse(localStorage.getItem("ac_river_records") || "{}");
+        let currentStage = null;
+        let state = { left: [], right: [], boat: [], boatSide: "left", moves: 0, isNight: false };
+
+        function saveRecord(stageId, moves) {
+            if (!records[stageId] || moves < records[stageId]) {
+                records[stageId] = moves;
+                localStorage.setItem("ac_river_records", JSON.stringify(records));
+            }
+        }
+
+        /* =====================================================================
+         * 3. 화면 렌더링: 9개 스테이지 메뉴 카드 (3x3)
+         * ===================================================================== */
+        function renderMenu() {
+            const menuView = document.getElementById("menu-view");
+            menuView.innerHTML = "";
+            let clearedCount = 0;
+
+            STAGES.forEach(stage => {
+                const best = records[stage.id];
+                if (best) clearedCount++;
+
+                const previewSize = stage.entities.length >= 7 ? 42 : (stage.entities.length >= 6 ? 46 : 56);
+                const previewSVGs = stage.entities
+                    .map(e => `<div class="banner-svg-wrap -mx-2 sm:-mx-1.5 flex items-end relative z-10">${getCharSVG(e.svgKey, previewSize)}</div>`)
+                    .join("");
+
+                const isNightBanner = stage.id === 2;
+                const isSplitBanner = stage.id === 3;
+                const hillColor = isNightBanner ? "#1D4035" : "#7EC479";
+                const skyDeco = isNightBanner
+                    ? `<circle cx="30" cy="18" r="1.2" fill="#FFF" opacity="0.8"/><circle cx="70" cy="28" r="1" fill="#FFF" opacity="0.6"/><circle cx="140" cy="16" r="1.3" fill="#FFF" opacity="0.9"/><circle cx="210" cy="30" r="1" fill="#FFF" opacity="0.7"/><circle cx="260" cy="14" r="1.2" fill="#FFF" opacity="0.8"/><path d="M275 18 A12 12 0 1 0 288 35 A10 10 0 1 1 275 18 Z" fill="#FDE68A"/>`
+                    : isSplitBanner
+                        ? `<circle cx="120" cy="28" r="14" fill="#FFF8DC" opacity="0.95"/><path d="M270 16 A11 11 0 1 0 282 32 A9 9 0 1 1 270 16 Z" fill="#FDE68A"/><circle cx="230" cy="22" r="1.2" fill="#FFF" opacity="0.8"/><circle cx="250" cy="36" r="1" fill="#FFF" opacity="0.6"/>`
+                        : `<circle cx="160" cy="32" r="16" fill="#FFF8DC" opacity="0.9"/>`;
+
+                const card = document.createElement("div");
+                card.className = "ac-card overflow-hidden flex flex-col justify-between";
+                card.innerHTML = `
+                    <div>
+                        <div class="${stage.bannerClass} h-24 sm:h-36 relative flex items-end justify-center pb-1.5 sm:pb-3 px-1 sm:px-2 overflow-hidden">
+                            <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 320 140" preserveAspectRatio="none">
+                                ${skyDeco}
+                                <path d="M0 105 Q70 72 150 98 T320 88 L320 140 L0 140 Z" fill="${hillColor}" opacity="0.55"/>
+                            </svg>
+                            ${previewSVGs}
+                        </div>
+                        <div class="p-2.5 sm:p-5 pb-1.5 sm:pb-3">
+                            <div class="flex items-center justify-between gap-1 sm:gap-2 mb-1.5 sm:mb-2.5">
+                                <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                                    <span class="w-5 h-5 sm:w-7 sm:h-7 rounded-full bg-[#153B3E] text-white font-jua flex items-center justify-center text-[11px] sm:text-sm shrink-0">${stage.id}</span>
+                                    <h2 class="font-jua text-xs sm:text-xl text-[#153B3E] truncate">${stage.title}</h2>
+                                </div>
+                                ${best ? `<span class="bg-[#D95338] text-white font-jua text-[10px] sm:text-xs px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full shrink-0 flex items-center gap-0.5 sm:gap-1 shadow-sm">✓ <span class="hidden sm:inline">성공</span></span>` : `<span class="bg-[#EFEAD6] text-[#8E8A75] font-jua text-[10px] sm:text-xs px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full shrink-0 hidden sm:inline-block">도전 전</span>`}
+                            </div>
+                            <p class="text-[11px] sm:text-sm text-[#496F70] leading-snug sm:leading-relaxed min-h-[32px] sm:min-h-[44px] line-clamp-2 sm:line-clamp-none">${stage.desc}</p>
+                            <p class="text-[10px] sm:text-xs font-bold text-[#7C999A] mt-1.5 sm:mt-3">${best ? `최고 ${best}번` : `기록 없음`}</p>
+                        </div>
+                    </div>
+                    <div class="p-2.5 sm:p-5 pt-1 sm:pt-2">
+                        <button onclick="startStage(${stage.id})" class="ac-btn-primary w-full py-1.5 sm:py-3 text-xs sm:text-lg flex items-center justify-center gap-1 sm:gap-2">시작하기</button>
+                    </div>
+                `;
+                menuView.appendChild(card);
+            });
+
+            document.getElementById("clear-counter").textContent = `성공 ${clearedCount} / 9`;
+        }
+
+        function showMenu() {
+            document.getElementById("game-view").classList.add("hidden");
+            document.getElementById("menu-view").classList.remove("hidden");
+            renderMenu();
+        }
+
+        /* =====================================================================
+         * 4. 게임 플레이 로직
+         * ===================================================================== */
+        function startStage(stageId) {
+            currentStage = STAGES.find(s => s.id === stageId);
+            if (!currentStage) return;
+            document.getElementById("menu-view").classList.add("hidden");
+            document.getElementById("game-view").classList.remove("hidden");
+            document.getElementById("game-badge").textContent = currentStage.id;
+            document.getElementById("game-title").textContent = currentStage.title;
+            document.getElementById("game-rules").innerHTML = `💡 <b>규칙:</b> ${currentStage.rules}`;
+            document.getElementById("boat-capacity-badge").textContent = `최대 ${currentStage.boatCapacity}명`;
+            resetStage();
+        }
+
+        function resetStage() {
+            state = { left: [...currentStage.entities], right: [], boat: [], boatSide: "left", moves: 0, isNight: false };
+            document.getElementById("status-message").textContent = "배에 태울 캐릭터를 클릭해 보세요!";
+            renderBoard();
+        }
+
+        function renderBoard() {
+            document.getElementById("move-count").textContent = state.moves;
+            const dayNightPill = document.getElementById("day-night-pill");
+            const boardSky = document.getElementById("board-sky");
+            const riverArea = document.getElementById("river-area");
+            const celestial = document.getElementById("sky-celestial");
+
+            if (currentStage.hasDayNight) {
+                dayNightPill.classList.remove("hidden");
+                if (state.isNight) {
+                    dayNightPill.textContent = "🌙 밤";
+                    dayNightPill.className = "px-3.5 py-1.5 rounded-full font-jua text-sm bg-[#1C324A] text-[#FDE047]";
+                    boardSky.style.backgroundColor = "#1C324A";
+                    riverArea.classList.add("night-mode");
+                    celestial.textContent = "🌙";
+                } else {
+                    dayNightPill.textContent = "☀️ 낮";
+                    dayNightPill.className = "px-3.5 py-1.5 rounded-full font-jua text-sm bg-[#88C5D8] text-white";
+                    boardSky.style.backgroundColor = "#AEE2EB";
+                    riverArea.classList.remove("night-mode");
+                    celestial.textContent = "☀️";
+                }
+            } else {
+                dayNightPill.classList.add("hidden");
+                const isNightStage = currentStage.id === 2;
+                boardSky.style.backgroundColor = isNightStage ? "#1C324A" : "#AEE2EB";
+                riverArea.classList.toggle("night-mode", isNightStage);
+                celestial.textContent = currentStage.celestial;
+            }
+
+            const boatEl = document.getElementById("boat-element");
+            boatEl.classList.remove("left-side", "right-side");
+            boatEl.classList.add(state.boatSide === "left" ? "left-side" : "right-side");
+
+            renderContainer("left-bank", state.left, "left");
+            renderContainer("boat-passengers", state.boat, "boat");
+            renderContainer("right-bank", state.right, "right");
+        }
+
+        function renderContainer(containerId, list, location) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = "";
+            list.forEach(entity => {
+                const btn = document.createElement("button");
+                btn.className = "char-token flex flex-col items-center justify-center rounded-2xl border-2 border-white shadow-md px-1.5 py-1 sm:px-2 sm:py-1.5 min-w-[54px] sm:min-w-[64px]";
+                btn.style.backgroundColor = entity.color || "#FFFFFF";
+                btn.innerHTML = `<div class="flex items-center justify-center">${getCharSVG(entity.svgKey, 40)}</div><span class="font-jua text-[10px] sm:text-xs text-[#153B3E] mt-0.5 leading-tight whitespace-nowrap">${entity.name}</span>`;
+                btn.onclick = () => onEntityClick(entity.id, location);
+                container.appendChild(btn);
+            });
+        }
+
+        function onEntityClick(entityId, location) {
+            const statusMsg = document.getElementById("status-message");
+            if (location === "boat") {
+                const idx = state.boat.findIndex(e => e.id === entityId);
+                if (idx > -1) {
+                    const [entity] = state.boat.splice(idx, 1);
+                    state[state.boatSide].push(entity);
+                    statusMsg.textContent = `${entity.name}이(가) 배에서 내렸어요.`;
+                }
+            } else {
+                if (location !== state.boatSide) {
+                    statusMsg.textContent = "배가 반대편에 있어요! 먼저 배를 건너오게 하세요.";
+                    return;
+                }
+                if (state.boat.length >= currentStage.boatCapacity) {
+                    statusMsg.textContent = `배가 가득 찼어요! (최대 ${currentStage.boatCapacity}명)`;
+                    return;
+                }
+                const idx = state[location].findIndex(e => e.id === entityId);
+                if (idx > -1) {
+                    const [entity] = state[location].splice(idx, 1);
+                    state.boat.push(entity);
+                    statusMsg.textContent = `${entity.name}이(가) 배에 탔어요!`;
+                }
+            }
+            renderBoard();
+        }
+
+        function rowBoat() {
+            const statusMsg = document.getElementById("status-message");
+            if (!currentStage.validateBoat(state.boat)) {
+                statusMsg.textContent = `⚠️ ${currentStage.boatError}`;
+                return;
+            }
+            state.boatSide = state.boatSide === "left" ? "right" : "left";
+            state.moves++;
+            if (currentStage.hasDayNight) state.isNight = !state.isNight;
+
+            const leftCheck = currentStage.validateBank(state.left, state.isNight);
+            const rightCheck = currentStage.validateBank(state.right, state.isNight);
+            renderBoard();
+
+            setTimeout(() => {
+                if (!leftCheck.ok || !rightCheck.ok) {
+                    const errMsg = !leftCheck.ok ? leftCheck.msg : rightCheck.msg;
+                    showModal("😢", "앗! 실수했어요", errMsg, "다시 시도하기", () => resetStage(), "목록으로", showMenu);
+                    return;
+                }
+                const totalOnRight = state.right.length + (state.boatSide === "right" ? state.boat.length : 0);
+                if (totalOnRight === currentStage.entities.length) {
+                    state.right.push(...state.boat);
+                    state.boat = [];
+                    renderBoard();
+                    saveRecord(currentStage.id, state.moves);
+                    showModal("🎉", "성공했어요!", `${currentStage.title} 단계를 <b>${state.moves}번</b> 만에 클리어했어요!`, currentStage.id < 9 ? "다음 단계로" : "목록으로", () => {
+                        if (currentStage.id < 9) startStage(currentStage.id + 1);
+                        else showMenu();
+                    }, "목록으로", showMenu);
+                } else {
+                    statusMsg.textContent = "무사히 건넜어요! 다음 이동을 준비하세요.";
+                }
+            }, 420);
+        }
+
+        /* =====================================================================
+         * 5. 모달 및 전체화면 유틸리티
+         * ===================================================================== */
+        let modalPrimaryAction = null;
+        let modalSecondaryAction = null;
+
+        function showModal(icon, title, desc, primaryText, onPrimary, secondaryText, onSecondary) {
+            document.getElementById("modal-icon").textContent = icon;
+            document.getElementById("modal-title").textContent = title;
+            document.getElementById("modal-desc").innerHTML = desc;
+            const btnP = document.getElementById("modal-btn-primary");
+            btnP.textContent = primaryText;
+            modalPrimaryAction = onPrimary;
+            const btnS = document.getElementById("modal-btn-secondary");
+            if (secondaryText) {
+                btnS.textContent = secondaryText;
+                btnS.classList.remove("hidden");
+                modalSecondaryAction = onSecondary;
+            } else {
+                btnS.classList.add("hidden");
+                modalSecondaryAction = null;
+            }
+            const overlay = document.getElementById("modal-overlay");
+            overlay.classList.remove("hidden");
+            overlay.classList.add("flex");
+        }
+
+        function closeModal() {
+            const overlay = document.getElementById("modal-overlay");
+            overlay.classList.add("hidden");
+            overlay.classList.remove("flex");
+        }
+
+        document.getElementById("modal-btn-primary").addEventListener("click", () => { closeModal(); if (modalPrimaryAction) modalPrimaryAction(); });
+        document.getElementById("modal-btn-secondary").addEventListener("click", () => { closeModal(); if (modalSecondaryAction) modalSecondaryAction(); });
+
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+            else document.exitFullscreen().catch(() => {});
+        }
+
+        window.onload = function() { renderMenu(); };
+    </script>
+</body>
+</html>
