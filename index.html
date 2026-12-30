@@ -14,6 +14,9 @@ body {
   font-family: 'Gowun Dodum', sans-serif;
   color: #38235f;
   background: #f4edff;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
 .hero {
@@ -70,10 +73,43 @@ body {
   filter: drop-shadow(0 0 15px #ffda78);
 }
 
+/* 우측 상단 편집 모드 버튼 */
+.admin-toggle {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 10;
+  background: #ffffff28;
+  color: white;
+  border: 1px solid #e5c5ff88;
+  border-radius: 30px;
+  padding: 9px 18px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: all .2s;
+}
+
+.admin-toggle:hover {
+  background: #ffffff44;
+  transform: translateY(-1px);
+}
+
+.admin-toggle.active {
+  background: #ffd86b;
+  color: #38235f;
+  border-color: #ffd86b;
+  box-shadow: 0 4px 15px #ffd86b66;
+}
+
 main {
   max-width: 1100px;
+  width: 100%;
   margin: 35px auto;
   padding: 0 20px 60px;
+  flex: 1;
 }
 
 .tabs {
@@ -85,7 +121,7 @@ main {
   padding: 9px;
   border-radius: 50px;
   box-shadow: 0 5px 20px #7652a522;
-  margin: 0 auto 30px;
+  margin: 0 auto 24px;
   max-width: 850px;
 }
 
@@ -101,6 +137,7 @@ main {
   cursor: pointer;
   flex: 1;
   min-width: 85px;
+  transition: all .2s;
 }
 
 .tabs button.active {
@@ -112,9 +149,58 @@ main {
 .guide {
   text-align: center;
   color: #927caf;
-  margin: 0 0 22px;
+  margin: 0 0 18px;
   font-size: 14px;
 }
+
+/* 편집 모드 상단 툴바 */
+.admin-bar {
+  display: none;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: #fff9e6;
+  border: 1px dashed #e5b84b;
+  padding: 12px 18px;
+  border-radius: 16px;
+  margin-bottom: 20px;
+  color: #6b4e16;
+  font-size: 14px;
+}
+
+body.edit-mode .admin-bar {
+  display: flex;
+}
+
+.btn-primary {
+  border: 0;
+  background: linear-gradient(135deg, #a36aff, #7041c5);
+  color: white;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: bold;
+  padding: 10px 18px;
+  border-radius: 25px;
+  cursor: pointer;
+  box-shadow: 0 4px 10px #8754d944;
+  transition: transform .15s;
+}
+
+.btn-primary:hover { transform: translateY(-1px); }
+
+.btn-ghost {
+  border: 1px solid #d7c3f2;
+  background: white;
+  color: #694a91;
+  font-family: inherit;
+  font-size: 13px;
+  padding: 8px 14px;
+  border-radius: 20px;
+  cursor: pointer;
+}
+
+.btn-ghost:hover { background: #f6f0ff; }
 
 .units {
   display: grid;
@@ -128,10 +214,21 @@ main {
   overflow: hidden;
 }
 
-.unit-head {
-  width: 100%;
-  border: 0;
+.unit-head-wrap {
+  display: flex;
+  align-items: center;
   background: white;
+  padding-right: 14px;
+}
+
+.unit-head-wrap:hover {
+  background: #fbf7ff;
+}
+
+.unit-head {
+  flex: 1;
+  border: 0;
+  background: transparent;
   padding: 23px 25px;
   display: flex;
   align-items: center;
@@ -145,10 +242,6 @@ main {
   cursor: pointer;
 }
 
-.unit-head:hover {
-  background: #fbf7ff;
-}
-
 .arrow {
   color: #9560d5;
   transition: transform .2s;
@@ -157,6 +250,33 @@ main {
 .unit.open .arrow {
   transform: rotate(180deg);
 }
+
+/* 편집 버튼들 (편집 모드일 때만 보임) */
+.edit-actions {
+  display: none;
+  align-items: center;
+  gap: 6px;
+}
+
+body.edit-mode .edit-actions {
+  display: flex;
+}
+
+.icon-btn {
+  border: 1px solid #e2d4f5;
+  background: white;
+  color: #694a91;
+  border-radius: 10px;
+  padding: 5px 9px;
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.icon-btn:hover { background: #f1e6ff; }
+.icon-btn.danger { color: #c0394f; border-color: #f3c8d0; }
+.icon-btn.danger:hover { background: #fff0f2; }
 
 .lessons {
   display: none;
@@ -168,14 +288,24 @@ main {
   gap: 9px;
 }
 
+.lesson-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .lesson {
-  display: block;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   text-decoration: none;
   color: #694a91;
   background: #f6f0ff;
   padding: 13px 17px;
   border-radius: 12px;
   font-size: 15px;
+  transition: background .15s;
 }
 
 .lesson:hover {
@@ -183,10 +313,29 @@ main {
 }
 
 .lesson span {
-  float: right;
   color: #a58abe;
   font-size: 13px;
+  white-space: nowrap;
+  margin-left: 10px;
 }
+
+.add-lesson-btn {
+  display: none;
+  width: 100%;
+  border: 1px dashed #c8a8f0;
+  background: #fbf8ff;
+  color: #7c4fd0;
+  padding: 11px;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 4px;
+}
+
+.add-lesson-btn:hover { background: #f1e6ff; }
+body.edit-mode .add-lesson-btn { display: block; }
 
 footer {
   text-align: center;
@@ -195,11 +344,148 @@ footer {
   font-size: 13px;
 }
 
+.footer-tools {
+  margin-top: 10px;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.footer-tools button,
+.footer-tools label {
+  background: none;
+  border: 0;
+  color: #8b68b3;
+  text-decoration: underline;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* 모달 스타일 */
+.modal-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(33, 16, 82, 0.55);
+  backdrop-filter: blur(4px);
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-backdrop.show {
+  display: flex;
+}
+
+.modal {
+  background: white;
+  width: 100%;
+  max-width: 520px;
+  border-radius: 24px;
+  padding: 26px;
+  box-shadow: 0 20px 50px rgba(33, 16, 82, 0.3);
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: popIn .18s ease-out;
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.95) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.modal h2 {
+  font-family: 'Jua', sans-serif;
+  margin: 0 0 18px;
+  color: #4a2c82;
+  font-size: 24px;
+}
+
+.field {
+  margin-bottom: 14px;
+}
+
+.field label {
+  display: block;
+  font-size: 13px;
+  font-weight: bold;
+  color: #6b4e93;
+  margin-bottom: 6px;
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #dcccf2;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 15px;
+  color: #38235f;
+  background: #faf6ff;
+  outline: none;
+}
+
+.field input:focus,
+.field textarea:focus {
+  border-color: #8c52e0;
+  background: white;
+}
+
+.field small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #9b84b8;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+/* 글 읽기 모달 본문 */
+.reader-content {
+  white-space: pre-wrap;
+  line-height: 1.7;
+  color: #453166;
+  background: #faf6ff;
+  padding: 16px;
+  border-radius: 14px;
+  font-size: 15px;
+}
+
+/* 토스트 알림 */
+.toast {
+  display: none;
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #32145f;
+  color: white;
+  padding: 12px 22px;
+  border-radius: 30px;
+  font-size: 14px;
+  box-shadow: 0 8px 20px rgba(33, 16, 82, 0.3);
+  z-index: 200;
+}
+
+.toast.show {
+  display: block;
+}
+
 @media(max-width:600px) {
-  .hero { min-height: 280px; padding-top: 45px; }
+  .hero { min-height: 280px; padding-top: 58px; }
   .tabs button { padding: 12px 10px; font-size: 15px; }
   .unit-head { padding: 19px 16px; font-size: 16px; }
   main { padding: 0 13px 40px; }
+  .admin-toggle { top: 12px; right: 12px; padding: 7px 14px; font-size: 13px; }
 }
 </style>
 </head>
@@ -207,6 +493,7 @@ footer {
 <body>
 
 <header class="hero">
+  <button class="admin-toggle" id="adminToggle" onclick="toggleEditMode()">✏️ 글쓰기 / 편집</button>
   <div class="magic">✨ 소원을 말해봐 ✨</div>
   <h1>지니쌤의 사이언스랩</h1>
   <p>상상하는 모든 과학이 현실이 되는 곳</p>
@@ -223,47 +510,211 @@ footer {
 
   <p class="guide">✨ 탐험할 학년을 선택하고, 단원을 눌러 실험실에 입장하세요! ✨</p>
 
+  <!-- 편집 모드일 때만 보이는 도구 모음 -->
+  <div class="admin-bar">
+    <span>🛠️ <b>편집 모드</b>가 켜져 있어요! 코드 수정 없이 단원과 글을 자유롭게 추가·수정해 보세요.</span>
+    <button class="btn-primary" onclick="openUnitModal()">+ 새 단원 추가</button>
+  </div>
+
   <section class="units" id="units"></section>
 </main>
 
 <footer>
-  JINI TEACHER'S SCIENCE LAB ✦ 소원을 말해봐!
+  <div>JINI TEACHER'S SCIENCE LAB ✦ 소원을 말해봐!</div>
+  <div class="footer-tools">
+    <button onclick="exportData()">💾 백업 다운로드</button>
+    <label>📂 백업 불러오기<input type="file" accept=".json" hidden onchange="importData(event)"></label>
+    <button onclick="resetToDefault()">↺ 처음 상태로 복구</button>
+  </div>
 </footer>
 
+<!-- 단원 추가/수정 모달 -->
+<div class="modal-backdrop" id="unitModal">
+  <div class="modal">
+    <h2 id="unitModalTitle">새 단원 추가</h2>
+    <form id="unitForm">
+      <div class="field">
+        <label for="unitTitleInput">단원 이름</label>
+        <input type="text" id="unitTitleInput" required placeholder="예: Ⅵ. 재미있는 융합 과학">
+      </div>
+      <div class="field">
+        <label for="unitIconInput">아이콘 (이모지)</label>
+        <input type="text" id="unitIconInput" placeholder="예: 🧪, 🌋, 🚀" maxlength="4">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" onclick="closeModal('unitModal')">취소</button>
+        <button type="submit" class="btn-primary">저장하기</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 실험/글 추가/수정 모달 -->
+<div class="modal-backdrop" id="lessonModal">
+  <div class="modal">
+    <h2 id="lessonModalTitle">새 실험 / 글 추가</h2>
+    <form id="lessonForm">
+      <div class="field">
+        <label for="lessonNameInput">제목</label>
+        <input type="text" id="lessonNameInput" required placeholder="예: 화산 폭발 가상 실험">
+      </div>
+      <div class="field">
+        <label for="lessonUrlInput">연결할 링크 (선택)</label>
+        <input type="text" id="lessonUrlInput" placeholder="예: com/riv_cross.html 또는 https://...">
+        <small>연결할 실험 페이지 주소가 있다면 입력하세요. 비워두면 아래 본문 글을 읽어볼 수 있어요.</small>
+      </div>
+      <div class="field">
+        <label for="lessonContentInput">블로그 글 내용 / 설명 (선택)</label>
+        <textarea id="lessonContentInput" rows="5" placeholder="수업 안내나 실험 설명, 오늘의 과학 이야기를 자유롭게 적어보세요!"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" onclick="closeModal('lessonModal')">취소</button>
+        <button type="submit" class="btn-primary">저장하기</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 글 읽기 모달 -->
+<div class="modal-backdrop" id="readerModal">
+  <div class="modal">
+    <h2 id="readerTitle">제목</h2>
+    <div class="reader-content" id="readerContent"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn-primary" onclick="closeModal('readerModal')">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 토스트 알림 -->
+<div class="toast" id="toast"></div>
+
 <script>
-const curriculum = {
+const STORAGE_KEY = "jini_sciencelab_data_v1";
+
+// 기본 커리큘럼 데이터
+const defaultCurriculum = {
   "중1": [
-    ["Ⅰ. 과학과 인류의 지속가능한 삶","🔭",["과학의 기초 탐구","과학과 미래 사회"]],
-    ["Ⅱ. 생물의 구성과 다양성","🌱",["생물의 구성","생물의 다양성"]],
-    ["Ⅲ. 열과 우리 생활","🌡️",["온도와 열","열의 이동"]],
-    ["Ⅳ. 물질의 상태 변화","💧",["물질의 상태","상태 변화"]],
-    ["Ⅴ. 힘과 우리 생활","⚖️",["힘의 작용","여러 가지 힘"]]
+    { title: "Ⅰ. 과학과 인류의 지속가능한 삶", icon: "🔭", lessons: [
+      { name: "과학의 기초 탐구", url: "", content: "" },
+      { name: "과학과 미래 사회", url: "", content: "" }
+    ]},
+    { title: "Ⅱ. 생물의 구성과 다양성", icon: "🌱", lessons: [
+      { name: "생물의 구성", url: "", content: "" },
+      { name: "생물의 다양성", url: "", content: "" }
+    ]},
+    { title: "Ⅲ. 열과 우리 생활", icon: "🌡️", lessons: [
+      { name: "온도와 열", url: "", content: "" },
+      { name: "열의 이동", url: "", content: "" }
+    ]},
+    { title: "Ⅳ. 물질의 상태 변화", icon: "💧", lessons: [
+      { name: "물질의 상태", url: "", content: "" },
+      { name: "상태 변화", url: "", content: "" }
+    ]},
+    { title: "Ⅴ. 힘과 우리 생활", icon: "⚖️", lessons: [
+      { name: "힘의 작용", url: "", content: "" },
+      { name: "여러 가지 힘", url: "", content: "" }
+    ]}
   ],
   "중2": [
-    ["Ⅰ. 물질의 특성","⚖️",["밀도 실험","용해도 실험","끓는점과 녹는점"]],
-    ["Ⅱ. 지권의 변화","🌋",["암석 관찰","판의 운동","지진과 화산"]],
-    ["Ⅲ. 빛과 파동","🌈",["빛의 반사","빛의 굴절","파동의 성질"]],
-    ["Ⅳ. 물질의 구성","⚛️",["원자와 분자","이온","전기적 성질"]],
-    ["Ⅴ. 식물과 에너지","🌿",["광합성","증산 작용","식물의 호흡"]]
+    { title: "Ⅰ. 물질의 특성", icon: "⚖️", lessons: [
+      { name: "밀도 실험", url: "", content: "" },
+      { name: "용해도 실험", url: "", content: "" },
+      { name: "끓는점과 녹는점", url: "", content: "" }
+    ]},
+    { title: "Ⅱ. 지권의 변화", icon: "🌋", lessons: [
+      { name: "암석 관찰", url: "", content: "" },
+      { name: "판의 운동", url: "", content: "" },
+      { name: "지진과 화산", url: "", content: "" }
+    ]},
+    { title: "Ⅲ. 빛과 파동", icon: "🌈", lessons: [
+      { name: "빛의 반사", url: "", content: "" },
+      { name: "빛의 굴절", url: "", content: "" },
+      { name: "파동의 성질", url: "", content: "" }
+    ]},
+    { title: "Ⅳ. 물질의 구성", icon: "⚛️", lessons: [
+      { name: "원자와 분자", url: "", content: "" },
+      { name: "이온", url: "", content: "" },
+      { name: "전기적 성질", url: "", content: "" }
+    ]},
+    { title: "Ⅴ. 식물과 에너지", icon: "🌿", lessons: [
+      { name: "광합성", url: "", content: "" },
+      { name: "증산 작용", url: "", content: "" },
+      { name: "식물의 호흡", url: "", content: "" }
+    ]}
   ],
   "중3": [
-    ["Ⅰ. 화학 반응의 규칙","🧪",["화학 반응","질량 보존"]],
-    ["Ⅱ. 기권과 날씨","☁️",["대기와 기압","날씨 변화"]],
-    ["Ⅲ. 운동과 에너지","⚡",["운동","에너지 전환"]],
-    ["Ⅳ. 자극과 반응","🧠",["감각 기관","신경계"]],
-    ["Ⅴ. 생식과 유전","🧬",["세포 분열","유전"]]
+    { title: "Ⅰ. 화학 반응의 규칙", icon: "🧪", lessons: [
+      { name: "화학 반응", url: "", content: "" },
+      { name: "질량 보존", url: "", content: "" }
+    ]},
+    { title: "Ⅱ. 기권과 날씨", icon: "☁️", lessons: [
+      { name: "대기와 기압", url: "", content: "" },
+      { name: "날씨 변화", url: "", content: "" }
+    ]},
+    { title: "Ⅲ. 운동과 에너지", icon: "⚡", lessons: [
+      { name: "운동", url: "", content: "" },
+      { name: "에너지 전환", url: "", content: "" }
+    ]},
+    { title: "Ⅳ. 자극과 반응", icon: "🧠", lessons: [
+      { name: "감각 기관", url: "", content: "" },
+      { name: "신경계", url: "", content: "" }
+    ]},
+    { title: "Ⅴ. 생식과 유전", icon: "🧬", lessons: [
+      { name: "세포 분열", url: "", content: "" },
+      { name: "유전", url: "", content: "" }
+    ]}
   ],
   "공통": [
-    ["Ⅰ. 재미있는 과학 실험","🧪",[
-      { name: "강건너기 게임", url: "com/riv_cross.html" },
-      "실험실 2"
-    ]],
-    ["Ⅱ. 과학 탐구 프로젝트","💡",["탐구 활동","창의 융합"]],
-    ["Ⅲ. 과학 퀴즈","🎯",["도전 퀴즈","실력 확인"]]
+    { title: "Ⅰ. 재미있는 과학 실험", icon: "🧪", lessons: [
+      { name: "강건너기 게임", url: "com/riv_cross.html", content: "" },
+      { name: "실험실 2", url: "", content: "" }
+    ]},
+    { title: "Ⅱ. 과학 탐구 프로젝트", icon: "💡", lessons: [
+      { name: "탐구 활동", url: "", content: "" },
+      { name: "창의 융합", url: "", content: "" }
+    ]},
+    { title: "Ⅲ. 과학 퀴즈", icon: "🎯", lessons: [
+      { name: "도전 퀴즈", url: "", content: "" },
+      { name: "실력 확인", url: "", content: "" }
+    ]}
   ]
 };
 
+let curriculum = loadData();
+let currentGrade = "중1";
+let editMode = false;
+let openUnits = {}; // 열려있는 단원 기억
+let editingUnitIndex = null;
+let editingLesson = { unitIndex: null, lessonIndex: null };
+
+function loadData() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) return JSON.parse(saved);
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(defaultCurriculum));
+}
+
+function saveData() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(curriculum));
+  } catch (e) {
+    showToast("저장에 실패했어요.");
+  }
+}
+
+function toggleEditMode() {
+  editMode = !editMode;
+  document.body.classList.toggle("edit-mode", editMode);
+  const btn = document.getElementById("adminToggle");
+  btn.classList.toggle("active", editMode);
+  btn.textContent = editMode ? "✅ 편집 완료" : "✏️ 글쓰기 / 편집";
+  showToast(editMode ? "편집 모드가 켜졌어요!" : "편집 모드가 꺼졌어요.");
+}
+
 function showGrade(grade) {
+  currentGrade = grade;
   document.querySelectorAll(".tabs button").forEach(button => {
     button.classList.toggle("active", button.dataset.grade === grade);
   });
@@ -271,53 +722,268 @@ function showGrade(grade) {
   const area = document.getElementById("units");
   area.innerHTML = "";
 
-  curriculum[grade].forEach((unit) => {
+  const units = curriculum[grade] || [];
+
+  units.forEach((unit, uIdx) => {
     const card = document.createElement("article");
-    card.className = "unit";
+    const isOpen = !!openUnits[`${grade}-${uIdx}`];
+    card.className = "unit" + (isOpen ? " open" : "");
+
+    const headWrap = document.createElement("div");
+    headWrap.className = "unit-head-wrap";
 
     const head = document.createElement("button");
     head.className = "unit-head";
     head.innerHTML = `
-      <span>${unit[0]} ${unit[1]}</span>
+      <span>${escapeHtml(unit.title)} ${escapeHtml(unit.icon || "✨")}</span>
       <span class="arrow">▼</span>
     `;
+    head.addEventListener("click", () => {
+      card.classList.toggle("open");
+      openUnits[`${grade}-${uIdx}`] = card.classList.contains("open");
+    });
+
+    const unitActions = document.createElement("div");
+    unitActions.className = "edit-actions";
+    unitActions.innerHTML = `
+      <button class="icon-btn" title="단원 수정">수정</button>
+      <button class="icon-btn danger" title="단원 삭제">삭제</button>
+    `;
+    unitActions.children[0].onclick = () => openUnitModal(uIdx);
+    unitActions.children[1].onclick = () => deleteUnit(uIdx);
+
+    headWrap.appendChild(head);
+    headWrap.appendChild(unitActions);
 
     const lessons = document.createElement("div");
     lessons.className = "lessons";
 
-    unit[2].forEach((lesson) => {
+    unit.lessons.forEach((lesson, lIdx) => {
+      const row = document.createElement("div");
+      row.className = "lesson-row";
+
       const link = document.createElement("a");
       link.className = "lesson";
 
-      if (typeof lesson === "object" && lesson.url) {
+      if (lesson.url) {
         link.href = lesson.url;
-        link.innerHTML = `${lesson.name} <span>게임 입장 →</span>`;
+        link.innerHTML = `${escapeHtml(lesson.name)} <span>입장 →</span>`;
+      } else if (lesson.content) {
+        link.href = "#";
+        link.innerHTML = `${escapeHtml(lesson.name)} <span>글 보기 →</span>`;
+        link.addEventListener("click", e => {
+          e.preventDefault();
+          openReader(lesson.name, lesson.content);
+        });
       } else {
         link.href = "#";
-        link.innerHTML = `${lesson} <span>실험실 입장 →</span>`;
-        link.addEventListener("click", event => {
-          event.preventDefault();
-          alert("아직 실험 사이트가 연결되지 않았어요! 다음 단계에서 연결해 볼게요.");
+        link.innerHTML = `${escapeHtml(lesson.name)} <span>준비 중 →</span>`;
+        link.addEventListener("click", e => {
+          e.preventDefault();
+          showToast("아직 실험 사이트나 글이 연결되지 않았어요! 편집 모드에서 추가해 보세요.");
         });
       }
 
-      lessons.appendChild(link);
+      const lActions = document.createElement("div");
+      lActions.className = "edit-actions";
+      lActions.innerHTML = `
+        <button class="icon-btn">수정</button>
+        <button class="icon-btn danger">삭제</button>
+      `;
+      lActions.children[0].onclick = () => openLessonModal(uIdx, lIdx);
+      lActions.children[1].onclick = () => deleteLesson(uIdx, lIdx);
+
+      row.appendChild(link);
+      row.appendChild(lActions);
+      lessons.appendChild(row);
     });
 
-    head.addEventListener("click", () => {
-      card.classList.toggle("open");
-    });
+    const addLessonBtn = document.createElement("button");
+    addLessonBtn.className = "add-lesson-btn";
+    addLessonBtn.textContent = "+ 이 단원에 새 실험 / 글 추가하기";
+    addLessonBtn.onclick = () => openLessonModal(uIdx, null);
+    lessons.appendChild(addLessonBtn);
 
-    card.appendChild(head);
+    card.appendChild(headWrap);
     card.appendChild(lessons);
     area.appendChild(card);
   });
 }
 
+// 단원 모달
+function openUnitModal(uIdx = null) {
+  editingUnitIndex = uIdx;
+  const titleEl = document.getElementById("unitModalTitle");
+  const titleInput = document.getElementById("unitTitleInput");
+  const iconInput = document.getElementById("unitIconInput");
+
+  if (uIdx !== null) {
+    titleEl.textContent = "단원 수정하기";
+    titleInput.value = curriculum[currentGrade][uIdx].title;
+    iconInput.value = curriculum[currentGrade][uIdx].icon || "";
+  } else {
+    titleEl.textContent = "새 단원 추가";
+    titleInput.value = "";
+    iconInput.value = "🧪";
+  }
+
+  document.getElementById("unitModal").classList.add("show");
+  setTimeout(() => titleInput.focus(), 50);
+}
+
+document.getElementById("unitForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+  const title = document.getElementById("unitTitleInput").value.trim();
+  const icon = document.getElementById("unitIconInput").value.trim() || "✨";
+  if (!title) return;
+
+  if (editingUnitIndex !== null) {
+    curriculum[currentGrade][editingUnitIndex].title = title;
+    curriculum[currentGrade][editingUnitIndex].icon = icon;
+    showToast("단원이 수정되었어요.");
+  } else {
+    curriculum[currentGrade].push({ title, icon, lessons: [] });
+    openUnits[`${currentGrade}-${curriculum[currentGrade].length - 1}`] = true;
+    showToast("새 단원이 추가되었어요!");
+  }
+
+  saveData();
+  showGrade(currentGrade);
+  closeModal("unitModal");
+});
+
+function deleteUnit(uIdx) {
+  curriculum[currentGrade].splice(uIdx, 1);
+  saveData();
+  showGrade(currentGrade);
+  showToast("단원이 삭제되었어요.");
+}
+
+// 실험/글 모달
+function openLessonModal(uIdx, lIdx = null) {
+  editingLesson = { unitIndex: uIdx, lessonIndex: lIdx };
+  const titleEl = document.getElementById("lessonModalTitle");
+  const nameInput = document.getElementById("lessonNameInput");
+  const urlInput = document.getElementById("lessonUrlInput");
+  const contentInput = document.getElementById("lessonContentInput");
+
+  if (lIdx !== null) {
+    const item = curriculum[currentGrade][uIdx].lessons[lIdx];
+    titleEl.textContent = "실험 / 글 수정";
+    nameInput.value = item.name || "";
+    urlInput.value = item.url || "";
+    contentInput.value = item.content || "";
+  } else {
+    titleEl.textContent = "새 실험 / 글 추가";
+    nameInput.value = "";
+    urlInput.value = "";
+    contentInput.value = "";
+  }
+
+  document.getElementById("lessonModal").classList.add("show");
+  setTimeout(() => nameInput.focus(), 50);
+}
+
+document.getElementById("lessonForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+  const name = document.getElementById("lessonNameInput").value.trim();
+  const url = document.getElementById("lessonUrlInput").value.trim();
+  const content = document.getElementById("lessonContentInput").value.trim();
+  if (!name) return;
+
+  const { unitIndex, lessonIndex } = editingLesson;
+  const newItem = { name, url, content };
+
+  if (lessonIndex !== null) {
+    curriculum[currentGrade][unitIndex].lessons[lessonIndex] = newItem;
+    showToast("글이 수정되었어요.");
+  } else {
+    curriculum[currentGrade][unitIndex].lessons.push(newItem);
+    openUnits[`${currentGrade}-${unitIndex}`] = true;
+    showToast("새 글이 추가되었어요!");
+  }
+
+  saveData();
+  showGrade(currentGrade);
+  closeModal("lessonModal");
+});
+
+function deleteLesson(uIdx, lIdx) {
+  curriculum[currentGrade][uIdx].lessons.splice(lIdx, 1);
+  saveData();
+  showGrade(currentGrade);
+  showToast("항목이 삭제되었어요.");
+}
+
+// 글 읽기 모달
+function openReader(title, content) {
+  document.getElementById("readerTitle").textContent = title;
+  document.getElementById("readerContent").textContent = content;
+  document.getElementById("readerModal").classList.add("show");
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove("show");
+}
+
+// 백업/복구
+function exportData() {
+  const blob = new Blob([JSON.stringify(curriculum, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `jini-sciencelab-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast("백업 파일을 다운로드했어요!");
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      curriculum = JSON.parse(e.target.result);
+      saveData();
+      showGrade(currentGrade);
+      showToast("백업 데이터를 불러왔어요!");
+    } catch (err) {
+      showToast("올바른 백업 파일이 아니에요.");
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = "";
+}
+
+function resetToDefault() {
+  curriculum = JSON.parse(JSON.stringify(defaultCurriculum));
+  saveData();
+  showGrade(currentGrade);
+  showToast("처음 상태로 복구되었어요.");
+}
+
+// 유틸
+function escapeHtml(text) {
+  const div = document.createElement("div");
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+// 탭 클릭 이벤트
 document.querySelectorAll(".tabs button").forEach(button => {
   button.addEventListener("click", () => showGrade(button.dataset.grade));
 });
 
+// 초기 화면 표시
 showGrade("중1");
 </script>
 
